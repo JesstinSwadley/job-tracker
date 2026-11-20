@@ -6,9 +6,24 @@ export function fetchJobs(): Promise<Job[]> {
 }
 
 export function createJob(input: CreateJobInput): Promise<Job> {
+	const today = new Date().toISOString().slice(0, 10)
+
+	const payload = {
+		...input,
+		stage: 'Search',
+		interview_round: 0,
+		status: 'Active',
+		date_found: today,
+		date_assessed: '',
+		date_applied: '',
+		resume_url: '',
+		cover_letter_url: '',
+		notes: '',
+	}
+
 	return request<Job>('/jobs', {
 		method: 'POST',
-		body: JSON.stringify(input),
+		body: JSON.stringify(payload),
 	})
 }
 

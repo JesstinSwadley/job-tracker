@@ -72,21 +72,12 @@ export interface Job {
 export interface CreateJobInput {
 	company: string
 	title: string
-	location?: string
-	work_arrangement?: string
-	source?: string
+	location: string
+	work_arrangement: string
+	source: string
 	application_platform?: string
-	url?: string
-	stage?: string
-	interview_round?: number
-	status?: string
-	date_posted?: string
-	date_found?: string
-	date_assessed?: string
-	date_applied?: string
-	resume_url?: string
-	cover_letter_url?: string
-	notes?: string
+	url: string
+	date_posted: string
 }
 
 export type UpdateJobInput = CreateJobInput

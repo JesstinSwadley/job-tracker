@@ -12,12 +12,13 @@ import { createJob, deleteJob, fetchJobs, updateJob } from './api/jobs'
 import { fetchAssessment, saveAssessment } from './api/assessments'
 import { createJobNote } from './api/notes'
 
-import CreateJobForm from './components/jobs/CreateJobForm'
+import CreateJobForm, { type CreateJobOptions } from './components/jobs/CreateJobForm'
 import JobList from './components/jobs/JobList'
 import UpdateJobForm from './components/jobs/UpdateJobForm'
 import DeleteJobModal from './components/jobs/DeleteJobModal'
 import AssessmentModal from './components/assessments/AssessmentModal'
 import JobNotesModal from './components/notes/JobNotesModal'
+import JobDrawer from './components/jobs/JobDrawer'
 
 const STATUS_TABS = ['All', ...JOB_STATUSES]
 const STAGE_TABS = ['All', ...JOB_STAGES]
@@ -47,6 +48,7 @@ function toUpdateInput(job: Job): UpdateJobInput {
 const App = () => {
 	const [jobs, setJobs] = useState<Job[]>([])
 	const [loading, setLoading] = useState(true)
+	const [isCreatingJob, setIsCreatingJob] = useState(false)
 	const [editingJob, setEditingJob] = useState<Job | null>(null)
 	const [deletingJob, setDeletingJob] = useState<Job | null>(null)
 
@@ -76,12 +78,38 @@ const App = () => {
 		loadJobs()
 	}, [])
 
-	const handleCreateJob = async (input: CreateJobInput) => {
+	const activeEditingJob = useMemo(() => {
+		if (!editingJob) return null
+		return jobs.find((j) => j.id === editingJob.id) ?? editingJob
+	}, [jobs, editingJob])
+
+	const handleOpenCreateDrawer = () => {
+		setEditingJob(null)
+		setIsCreatingJob(true)
+	}
+
+	const handleOpenEditDrawer = (job: Job) => {
+		setIsCreatingJob(false)
+		setEditingJob(job)
+	}
+
+	const handleCloseDrawer = () => {
+		setIsCreatingJob(false)
+		setEditingJob(null)
+	}
+
+	const handleCreateJob = async (input: CreateJobInput, options?: CreateJobOptions) => {
 		setError(null)
 
 		try {
 			const newJob = await createJob(input)
-			setJobs((prev) => [{ ...newJob, notes_count: newJob.notes_count ?? 0 }, ...prev])
+			const hydratedJob: Job = { ...newJob, notes_count: newJob.notes_count ?? 0 }
+
+			setJobs((prev) => [hydratedJob, ...prev])
+
+			if (options?.openNotes) {
+				setNotesJob(hydratedJob)
+			}
 		} catch (err) {
 			setError(err instanceof Error ? err.message : 'An error occurred')
 		}
@@ -97,12 +125,9 @@ const App = () => {
 				setJobs(
 					(prev) => prev.map((j) => j.id === updatedJob.id ? {
 						...updatedJob,
-						assessment_total_score: 
-							updatedJob.assessment_total_score ?? j.assessment_total_score,
-						assessment_recommendation: 
-							updatedJob.assessment_recommendation || j.assessment_recommendation,
-						notes_count: 
-							updatedJob.notes_count ?? j.notes_count,
+						assessment_total_score: updatedJob.assessment_total_score ?? j.assessment_total_score,
+						assessment_recommendation: updatedJob.assessment_recommendation || j.assessment_recommendation,
+						notes_count: updatedJob.notes_count ?? j.notes_count,
 					} : j)
 				)
 			setEditingJob(null)
@@ -123,10 +148,8 @@ const App = () => {
 			setJobs(
 				(prev) => prev.map((j) =>j.id === updatedJob.id ? {
 						...updatedJob,
-						assessment_total_score:
-						updatedJob.assessment_total_score ?? j.assessment_total_score,
-						assessment_recommendation:
-						updatedJob.assessment_recommendation || j.assessment_recommendation,
+						assessment_total_score: updatedJob.assessment_total_score ?? j.assessment_total_score,
+						assessment_recommendation: updatedJob.assessment_recommendation || j.assessment_recommendation,
 						notes_count: updatedJob.notes_count ?? j.notes_count,
 					}: j
 				)
@@ -265,11 +288,11 @@ const App = () => {
 							<h1 className="text-2xl font-bold tracking-tight text-slate-900">Job Tracker</h1>
 						</div>
 						<p className="mt-1 text-sm text-slate-500">
-						Track applications, evaluate fit with the rubric engine, and log interview notes.
+							Track applications, evaluate fit with the rubric engine, and log interview notes.
 						</p>
 					</div>
 
-					{/* Metric Cards */}
+					{/* Metric Cards & Primary Action */}
 					<div className="flex items-center gap-2.5 flex-wrap">
 						<div className="bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-center shadow-xs">
 							<span className="block text-xs font-medium text-slate-500 uppercase tracking-wider">Total</span>
@@ -287,9 +310,21 @@ const App = () => {
 						</div>
 						
 						<div className="bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-center shadow-xs">
-							<span className="block text-xs font-medium text-emerald-600 uppercase tracking-wider">Priority</span>
-							<span className="text-lg font-bold text-emerald-600">{metrics.priority}</span>
+							<span className="block text-xs font-medium text-emerald-600 uppercase tracking-wider">
+								Priority
+							</span>
+
+							<span className="text-lg font-bold text-emerald-600">	
+								{metrics.priority}
+							</span>
 						</div>
+
+						<button
+							type='button'
+							onClick={handleOpenCreateDrawer}
+							className='px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg shadow-xs transition-colors cursor-pointer'>
+								+ Add Job
+						</button>
 					</div>
 				</header>
 
@@ -302,45 +337,13 @@ const App = () => {
 						</div>
 
 						<button
-						type="button"
-						onClick={() => setError(null)}
-						className="text-red-500 hover:text-red-700 font-bold ml-4"
-						>
-						✕
+							type="button"
+							onClick={() => setError(null)}
+							className="text-red-500 hover:text-red-700 font-bold ml-4">
+								✕
 						</button>
 					</div>
 				)}
-
-				{/* Create / Edit Form Card */}
-				<section className="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
-					<div className="px-6 py-4 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between">
-						<h2 className="text-base font-semibold text-slate-900">
-							{editingJob ? 'Edit Job' : 'Add New Job'}
-						</h2>
-
-						{editingJob && (
-							<button
-								type="button"
-								onClick={() => setEditingJob(null)}
-								className="text-xs text-slate-500 hover:text-slate-800 font-medium"
-							>
-								Switch to Add Job
-							</button>
-						)}
-					</div>
-
-					<div className="p-6">
-						{editingJob ? (
-							<UpdateJobForm
-								job={editingJob}
-								onSubmit={handleUpdateJob}
-								onCancel={() => setEditingJob(null)}
-							/>
-						) : (
-							<CreateJobForm onSubmit={handleCreateJob} />
-						)}
-					</div>
-				</section>
 
 				{/* Tracked Applications Section */}
 				<section className="bg-white rounded-xl shadow-xs border border-slate-200/90 overflow-hidden">
@@ -422,7 +425,7 @@ const App = () => {
 						) : (
 							<JobList
 								jobs={filteredJobs}
-								onEdit={setEditingJob}
+								onEdit={handleOpenEditDrawer}
 								onDelete={setDeletingJob}
 								onAssess={handleOpenAssess}
 								onOpenNotes={setNotesJob}
@@ -431,6 +434,30 @@ const App = () => {
 					</div>
 				</section>
 			</div>
+
+			{/* Slide-Over Job Drawer */}
+			<JobDrawer
+				isOpen={isCreatingJob || Boolean(activeEditingJob)}
+				title={activeEditingJob ? 'Edit Job' : 'Add New Job'}
+				subtitle={
+					activeEditingJob 
+						? `${activeEditingJob.company} — ${activeEditingJob.title}`
+						: 'Capture discovery details; stage and status default to Search and Active.'
+				}
+				notesCount={activeEditingJob?.notes_count ?? 0}
+				onOpenNotes={activeEditingJob ? () => setNotesJob(activeEditingJob) : undefined}
+				onClose={handleCloseDrawer}>
+					{activeEditingJob ? (
+						<UpdateJobForm 
+							job={activeEditingJob}
+							onSubmit={handleUpdateJob}
+							onCancel={handleCloseDrawer} />
+					) : (
+						<CreateJobForm 
+							onSubmit={handleCreateJob}
+							onCancel={handleCloseDrawer} />
+					)}
+			</JobDrawer>
 
 			{/* Modals */}
 			{deletingJob && (
