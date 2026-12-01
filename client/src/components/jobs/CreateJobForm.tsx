@@ -66,18 +66,12 @@ const CreateJobForm = ({ onSubmit, onCancel }: CreateJobFormProps) => {
 		const payload = buildPayload()
 		if (!payload) return
 
-		onSubmit(payload, isOpenNotes ? { openNotes: true } : undefined)
+		if (isOpenNotes) {
+			onSubmit(payload, { openNotes: true})
+		} else {
+			onSubmit(payload)
+		}
 
-		resetForm()
-	}
-
-	const handleCreateAndOpenNotes = () => {
-		const payload = buildPayload()
-
-		if (!payload) return
-
-		onSubmit(payload, { openNotes: true })
-		
 		resetForm()
 	}
 
@@ -240,7 +234,7 @@ const CreateJobForm = ({ onSubmit, onCancel }: CreateJobFormProps) => {
 							<button
 								type='button'
 								onClick={onCancel}
-								className='px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate -300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer'>
+								className='px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer'>
 									Cancel
 							</button>
 						)}

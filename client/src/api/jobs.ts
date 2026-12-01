@@ -6,7 +6,7 @@ export function fetchJobs(): Promise<Job[]> {
 }
 
 export function createJob(input: CreateJobInput): Promise<Job> {
-	const today = new Date().toISOString().slice(0, 10)
+	const today = new Date().toLocaleDateString('en-CA')
 
 	const payload = {
 		...input,
