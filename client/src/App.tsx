@@ -106,6 +106,7 @@ const App = () => {
 			const hydratedJob: Job = { ...newJob, notes_count: newJob.notes_count ?? 0 }
 
 			setJobs((prev) => [hydratedJob, ...prev])
+			setIsCreatingJob(false)
 
 			if (options?.openNotes) {
 				setNotesJob(hydratedJob)
@@ -332,8 +333,14 @@ const App = () => {
 				{error && (
 					<div className="rounded-lg bg-red-50 border border-red-200 p-4 text-sm text-red-800 flex items-center justify-between shadow-xs">
 						<div className="flex items-center gap-2">
-							<span className="font-semibold">Error:</span>
-							<span>{error}</span>
+							<span 
+								className="font-semibold">
+									Error:
+							</span>
+
+							<span>
+								{error}
+							</span>
 						</div>
 
 						<button
@@ -351,28 +358,33 @@ const App = () => {
 					<div className="p-6 border-b border-slate-100 space-y-4">
 						<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 							<div>
-								<h2 className="text-base font-semibold text-slate-900">
-								Tracked Applications ({filteredJobs.length})
+								<h2 
+									className="text-base font-semibold text-slate-900">
+										Tracked Applications ({filteredJobs.length})
 								</h2>
-								<p className="text-xs text-slate-500 mt-0.5">
-								Viewing {filteredJobs.length} of {jobs.length} total entries
+								<p 
+									className="text-xs text-slate-500 mt-0.5">
+										Viewing {filteredJobs.length} of {jobs.length} total entries
 								</p>
 							</div>
 
 							<div className="w-full sm:w-64">
 								<input
-								type="text"
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-								placeholder="Search company, title, location, source..."
-								className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
-								/>
+									type="text"
+									value={searchQuery}
+									onChange={(e) => setSearchQuery(e.target.value)}
+									placeholder="Search company, title, location, source..."
+									className="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"/>
 							</div>
 						</div>
 
 						{/* Stage Filter Tabs */}
 						<div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-							<span className="text-slate-400 font-medium mr-1">Stage:</span>
+							<span 
+								className="text-slate-400 font-medium mr-1">
+									Stage:
+							</span>
+
 							{STAGE_TABS.map((tab) => {
 								const isActive = selectedStage === tab
 
@@ -385,9 +397,8 @@ const App = () => {
 										isActive
 											? 'bg-blue-600 text-white'
 											: 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-										}`}
-									>
-										{tab}
+										}`}>
+											{tab}
 									</button>
 								)
 							})}
@@ -395,24 +406,27 @@ const App = () => {
 
 						{/* Status Filter Tabs */}
 						<div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-						<span className="text-slate-400 font-medium mr-1">Status:</span>
-						{STATUS_TABS.map((tab) => {
-							const isActive = selectedStatus === tab
-							return (
-							<button
-								key={tab}
-								type="button"
-								onClick={() => setSelectedStatus(tab)}
-								className={`px-3 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
-								isActive
-									? 'bg-slate-900 text-white'
-									: 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
-								}`}
-							>
-								{tab}
-							</button>
-							)
-						})}
+							<span 
+								className="text-slate-400 font-medium mr-1">
+									Status:
+							</span>
+
+							{STATUS_TABS.map((tab) => {
+								const isActive = selectedStatus === tab
+								return (
+									<button
+										key={tab}
+										type="button"
+										onClick={() => setSelectedStatus(tab)}
+										className={`px-3 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
+										isActive
+											? 'bg-slate-900 text-white'
+											: 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
+										}`}>
+											{tab}
+									</button>
+								)
+							})}
 						</div>
 					</div>
 
@@ -478,8 +492,7 @@ const App = () => {
 						setAssessingJob(null)
 						setInitialScores(null)
 						setLoadingAssessment(false)
-					}}
-				/>
+					}} />
 			)}
 
 			{notesJob && (
